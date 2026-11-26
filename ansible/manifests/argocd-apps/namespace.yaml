@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bimobond-test
+  labels:
+    app.kubernetes.io/part-of: bimobond
+    env: test

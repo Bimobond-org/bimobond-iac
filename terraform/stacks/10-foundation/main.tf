@@ -32,11 +32,18 @@ module "security_groups" {
   groups = {
     # BimoBond pods on managed TKE super nodes. Pods take ENI IPs from the app
     # subnets, so traffic reaching them arrives from the public (CLB) subnets.
+    # With pass-to-target CLBs, client source IPs are preserved onto the pod ENI,
+    # so app SG must also allow VPC peers (e.g. Argo → Redis :6379).
     app = {
       description = "BimoBond pods: backend, web, dashboard"
-      ingress = flatten([
-        for c in local.public_cidrs : [for p in var.app_ports : "ACCEPT#${c}#${p}#TCP"]
-      ])
+      ingress = concat(
+        flatten([
+          for c in local.public_cidrs : [for p in var.app_ports : "ACCEPT#${c}#${p}#TCP"]
+        ]),
+        # Argo Redis + repo-server RPC (eklet ENI SG; ClusterIP dead → pod IP / CLB)
+        [for c in local.app_cidrs : "ACCEPT#${c}#6379#TCP"],
+        [for c in local.app_cidrs : "ACCEPT#${c}#8081#TCP"],
+      )
       egress = ["ACCEPT#0.0.0.0/0#ALL#ALL"]
     }
 
@@ -74,12 +81,14 @@ module "security_groups" {
       manage_lite_rule = false
     }
 
-    # Internal CLB: dashboard from VPC + SSL VPN clients.
+    # Internal CLB: dashboard + Argo Redis VIP from VPC; dashboard from SSL VPN.
     clb-internal = {
-      description = "Internal CLB — dashboard (VPN / VPC)"
+      description = "Internal CLB — dashboard / Argo Redis (VPN / VPC)"
       ingress = [
         "ACCEPT#${var.vpc_cidr}#80#TCP",
         "ACCEPT#${var.vpn_client_cidr}#80#TCP",
+        # Eklet Argo pods reach Redis via intranet CLB VIP (ClusterIP broken).
+        "ACCEPT#${var.vpc_cidr}#6379#TCP",
       ]
       egress = ["ACCEPT#0.0.0.0/0#ALL#ALL"]
     }

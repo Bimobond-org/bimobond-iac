@@ -1,0 +1,21 @@
+# Headless so DNS returns pod IP (eklet-only TKE has no kube-proxy → ClusterIP dead).
+apiVersion: v1
+kind: Service
+metadata:
+  name: argocd-repo-server
+  namespace: argocd
+  labels:
+    app.kubernetes.io/component: repo-server
+    app.kubernetes.io/instance: argocd
+    app.kubernetes.io/name: argocd-repo-server
+    app.kubernetes.io/part-of: argocd
+spec:
+  clusterIP: None
+  ports:
+    - name: tcp-server
+      port: 8081
+      protocol: TCP
+      targetPort: 8081
+  selector:
+    app.kubernetes.io/instance: argocd
+    app.kubernetes.io/name: argocd-repo-server

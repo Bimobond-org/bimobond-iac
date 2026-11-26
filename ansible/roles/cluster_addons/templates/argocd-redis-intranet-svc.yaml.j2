@@ -1,0 +1,24 @@
+# Internal CLB for Argo Redis — eklet pods reach CLB VIP; ClusterIP is dead without kube-proxy.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ argocd_redis_intranet_service_name }}
+  namespace: {{ argocd_namespace }}
+  labels:
+    app.kubernetes.io/name: {{ argocd_redis_intranet_service_name }}
+    app.kubernetes.io/part-of: argocd
+    app.kubernetes.io/component: redis-intranet
+  annotations:
+    service.kubernetes.io/qcloud-loadbalancer-internal-subnetid: "{{ argocd_internal_subnet_id }}"
+    service.cloud.tencent.com/security-groups: "{{ argocd_intranet_security_groups }}"
+    service.cloud.tencent.com/pass-to-target: "true"
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/instance: {{ argocd_release_name }}
+    app.kubernetes.io/name: argocd-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+      protocol: TCP

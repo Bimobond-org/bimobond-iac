@@ -20,7 +20,8 @@
   ansible.builtin.assert:
     that:
       - not argocd_intranet_service_enabled or (argocd_internal_subnet_id | length > 0)
-    fail_msg: "Set argocd_internal_subnet_id (app-a) for argocd-server-intranet CLB."
+      - not argocd_redis_intranet_service_enabled or (argocd_internal_subnet_id | length > 0)
+    fail_msg: "Set argocd_internal_subnet_id (app-a) for Argo intranet CLBs."
 
 - name: Install Argo CD
   kubernetes.core.helm:
@@ -42,6 +43,42 @@
       configs:
         params:
           server.insecure: true
+          redis.server: "{{ (argocd_redis_intranet_vip ~ ':6379') if argocd_redis_intranet_vip | length > 0 else 'argocd-redis:6379' }}"
+
+# Chart redis Service template has no clusterIP knob; eklet-only TKE has no kube-proxy → ClusterIP dead.
+- name: Remove non-headless argocd-redis Service if present
+  kubernetes.core.k8s:
+    state: absent
+    kubeconfig: "{{ kubeconfig_path }}"
+    api_version: v1
+    kind: Service
+    name: argocd-redis
+    namespace: "{{ argocd_namespace }}"
+    wait: true
+    wait_timeout: 60
+
+- name: Apply headless argocd-redis Service (pod-IP DNS)
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}"
+    definition: "{{ lookup('file', playbook_dir + '/../manifests/argocd-redis-headless.yaml') | from_yaml }}"
+
+- name: Remove non-headless argocd-repo-server Service if present
+  kubernetes.core.k8s:
+    state: absent
+    kubeconfig: "{{ kubeconfig_path }}"
+    api_version: v1
+    kind: Service
+    name: argocd-repo-server
+    namespace: "{{ argocd_namespace }}"
+    wait: true
+    wait_timeout: 60
+
+- name: Apply headless argocd-repo-server Service (pod-IP DNS)
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}"
+    definition: "{{ lookup('file', playbook_dir + '/../manifests/argocd-repo-server-headless.yaml') | from_yaml }}"
 
 - name: Apply Argo CD intranet HTTP-only LoadBalancer Service
   when: argocd_intranet_service_enabled | bool
@@ -49,6 +86,62 @@
     state: present
     kubeconfig: "{{ kubeconfig_path }}"
     definition: "{{ lookup('template', 'argocd-server-intranet-svc.yaml.j2') | from_yaml }}"
+
+- name: Apply Argo Redis intranet LoadBalancer Service
+  when: argocd_redis_intranet_service_enabled | bool
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}"
+    definition: "{{ lookup('template', 'argocd-redis-intranet-svc.yaml.j2') | from_yaml }}"
+
+- name: Wait for Argo Redis intranet CLB VIP
+  when:
+    - argocd_redis_intranet_service_enabled | bool
+    - argocd_redis_intranet_vip | length == 0
+  kubernetes.core.k8s_info:
+    kubeconfig: "{{ kubeconfig_path }}"
+    api_version: v1
+    kind: Service
+    name: "{{ argocd_redis_intranet_service_name }}"
+    namespace: "{{ argocd_namespace }}"
+    wait: true
+    wait_sleep: 5
+    wait_timeout: 300
+    wait_condition:
+      type: Ready
+      status: "True"
+  register: argocd_redis_intranet_svc
+
+- name: Resolve Argo Redis intranet VIP
+  when: argocd_redis_intranet_service_enabled | bool
+  ansible.builtin.set_fact:
+    argocd_redis_server_address: >-
+      {{
+        (argocd_redis_intranet_vip ~ ':6379')
+        if (argocd_redis_intranet_vip | length > 0)
+        else (
+          (
+            argocd_redis_intranet_svc.resources[0].status.loadBalancer.ingress[0].ip
+            | default('')
+          ) ~ ':6379'
+        )
+      }}
+
+- name: Patch argocd-cmd-params-cm redis.server to intranet CLB VIP
+  when:
+    - argocd_redis_intranet_service_enabled | bool
+    - (argocd_redis_server_address | default('')) is match('^[0-9.]+:6379$')
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}"
+    definition:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: argocd-cmd-params-cm
+        namespace: "{{ argocd_namespace }}"
+      data:
+        redis.server: "{{ argocd_redis_server_address }}"
 
 - name: Install Argo CD Image Updater
   kubernetes.core.helm:

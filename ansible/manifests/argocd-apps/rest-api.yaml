@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bimobond-rest-api
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Bimobond-org/bimobond-iac.git
+    targetRevision: main
+    path: charts/rest-api
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: bimobond-test
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

@@ -1,9 +1,9 @@
 ---
-# Stub — postgres bootstrap Job not implemented in this slice.
-- name: Postgres bootstrap (stub)
+# Create app DB + role on TencentDB Postgres (test).
+# Prereq: VPN, KUBECONFIG, Secret postgres-root in bimobond-test (ESO or manual),
+#         export POSTGRES_APP_PASSWORD=...
+- name: Postgres bootstrap
   hosts: test
   gather_facts: false
-  tasks:
-    - name: Not implemented
-      ansible.builtin.fail:
-        msg: "postgres_bootstrap playbook not implemented yet"
+  roles:
+    - role: postgres_bootstrap

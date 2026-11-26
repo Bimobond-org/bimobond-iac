@@ -1,0 +1,63 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ postgres_bootstrap_job_name }}
+  namespace: {{ app_namespace }}
+  labels:
+    app.kubernetes.io/name: postgres-bootstrap
+    app.kubernetes.io/part-of: bimobond
+spec:
+  ttlSecondsAfterFinished: 600
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres-bootstrap
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: psql
+          image: {{ postgres_bootstrap_image }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PGHOST
+              value: "{{ postgres_host }}"
+            - name: PGPORT
+              value: "{{ postgres_port }}"
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ postgres_secret_name }}
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ postgres_secret_name }}
+                  key: password
+            - name: APP_DB
+              value: "{{ postgres_app_db }}"
+            - name: APP_USER
+              value: "{{ postgres_app_user }}"
+            - name: APP_PASSWORD
+              value: "{{ postgres_app_password }}"
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              echo "Waiting for Postgres at ${PGHOST}:${PGPORT}..."
+              until pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER"; do sleep 2; done
+              if [ -z "$APP_PASSWORD" ]; then
+                echo "APP_PASSWORD / POSTGRES_APP_PASSWORD is empty" >&2
+                exit 1
+              fi
+              psql -v ON_ERROR_STOP=1 -d postgres <<EOF
+              SELECT 'CREATE ROLE ${APP_USER} LOGIN PASSWORD ''${APP_PASSWORD}'''
+                WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '${APP_USER}')\gexec
+              SELECT 'CREATE DATABASE ${APP_DB} OWNER ${APP_USER}'
+                WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${APP_DB}')\gexec
+              EOF
+              # Ensure ownership if DB already existed
+              psql -v ON_ERROR_STOP=1 -d postgres -c "ALTER DATABASE ${APP_DB} OWNER TO ${APP_USER};" || true
+              # Refresh password if role already existed
+              psql -v ON_ERROR_STOP=1 -d postgres -c "ALTER ROLE ${APP_USER} WITH LOGIN PASSWORD '${APP_PASSWORD}';"
+              echo "Bootstrap OK: db=${APP_DB} user=${APP_USER}"
