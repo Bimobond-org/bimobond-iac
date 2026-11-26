@@ -1,0 +1,21 @@
+# Placeholder chart — images from GHCR; digests set by CI later.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/bimobond-org/backend
+  tag: placeholder
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ghcr-pull
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 3000
+
+# Cluster-internal NestJS API
+
+resources: {}

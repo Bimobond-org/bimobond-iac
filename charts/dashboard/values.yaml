@@ -1,0 +1,21 @@
+# Placeholder chart — images from GHCR; digests set by CI later.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/bimobond-org/dashboard
+  tag: placeholder
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ghcr-pull
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Platform admin — VPN → internal CLB (later)
+
+resources: {}

@@ -1,0 +1,82 @@
+# --- Secrets / credentials ---
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+**/credentials*.json
+**/secret*.yaml
+!**/charts/**/templates/*.yaml
+
+# --- Kube / cluster local ---
+**/kubeconfig*
+**/*kubeconfig*.yaml
+!**/.gitkeep
+
+# --- Terraform / Terragrunt ---
+.terraform/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+**/.terragrunt-cache/
+**/backend.tf
+**/provider.tf
+**/plan.txt
+**/plan-out.txt
+**/plan-review.txt
+**/plan-*.log
+**/apply-*.log
+**/bastion.pem
+
+# Keep lock files for reproducibility (override live/.gitignore if needed)
+!.terraform.lock.hcl
+
+# --- Ansible ---
+ansible/logs/
+*.retry
+
+# --- Helm / local ---
+charts/**/charts/
+charts/**/*.tgz
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+.cursor/
+
+# --- Nested clones / noise (not part of bimobond-iac) ---
+temp/
+superpowers_repo/
+agent-tools/
+
+# --- Local artifacts / office ---
+*.log
+*.xlsx
+*.xls
+*.csv
+
+# scratch text (keep EdgeOne CIDR chunks)
+*.txt
+!terraform/stacks/30-platform/files/edgeone_origin_ipv4/*.txt
+
+# Docs (local only)
+*.md
+
+# Non-test Terragrunt envs (keep local until go)
+terraform/live/staging/
+terraform/live/prod/
+

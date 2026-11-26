@@ -1,0 +1,22 @@
+# Placeholder chart — images from GHCR; digests set by CI later.
+replicaCount: 1
+
+image:
+  repository: ghcr.io/bimobond-org/socketio
+  tag: placeholder
+  pullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ghcr-pull
+
+nameOverride: ""
+fullnameOverride: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Realtime — EdgeOne → public CLB later.
+# Sticky sessions: configure on public CLB / Ingress when wiring exposure (not in this chart yet).
+
+resources: {}

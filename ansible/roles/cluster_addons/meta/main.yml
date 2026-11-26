@@ -1,0 +1,7 @@
+---
+galaxy_info:
+  role_name: cluster_addons
+  description: Install Argo CD, Image Updater, ESO, and KEDA on TKE
+  license: MIT
+  min_ansible_version: "2.14"
+dependencies: []

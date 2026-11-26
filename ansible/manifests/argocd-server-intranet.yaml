@@ -1,0 +1,25 @@
+# One-shot apply (also rendered by ansible role cluster_addons).
+# TKE: single port 80 only — chart Service keeps ClusterIP (80+443 would E6009 on LB).
+apiVersion: v1
+kind: Service
+metadata:
+  name: argocd-server-intranet
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-server-intranet
+    app.kubernetes.io/part-of: argocd
+    app.kubernetes.io/component: server-intranet
+  annotations:
+    service.kubernetes.io/qcloud-loadbalancer-internal-subnetid: subnet-9lu159io
+    service.cloud.tencent.com/security-groups: sg-qgnxgfqk
+    service.cloud.tencent.com/pass-to-target: "true"
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/instance: argocd
+    app.kubernetes.io/name: argocd-server
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP

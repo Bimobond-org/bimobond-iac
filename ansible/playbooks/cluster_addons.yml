@@ -1,0 +1,7 @@
+---
+# Install Argo CD, Image Updater, ESO, KEDA on test TKE (VPN + intranet kubeconfig).
+- name: Cluster add-ons
+  hosts: test
+  gather_facts: false
+  roles:
+    - role: cluster_addons

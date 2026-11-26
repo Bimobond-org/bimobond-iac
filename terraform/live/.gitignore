@@ -1,0 +1,12 @@
+.terragrunt-cache/
+**/.terraform/
+**/.terraform.lock.hcl
+**/terraform.tfstate
+**/terraform.tfstate.*
+**/backend.tf
+**/provider.tf
+**/plan.txt
+**/plan-out.txt
+**/plan-review.txt
+**/bastion.pem
+**/*.svg

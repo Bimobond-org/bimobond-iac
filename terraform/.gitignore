@@ -1,0 +1,18 @@
+# Terraform local working state
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terragrunt
+live/**/.terragrunt-cache/
+live/**/backend.tf
+live/**/provider.tf
+
+# Keep .terraform.lock.hcl committed for reproducible provider versions

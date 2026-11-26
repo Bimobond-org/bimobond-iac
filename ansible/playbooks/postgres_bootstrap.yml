@@ -1,0 +1,9 @@
+---
+# Stub — postgres bootstrap Job not implemented in this slice.
+- name: Postgres bootstrap (stub)
+  hosts: test
+  gather_facts: false
+  tasks:
+    - name: Not implemented
+      ansible.builtin.fail:
+        msg: "postgres_bootstrap playbook not implemented yet"
