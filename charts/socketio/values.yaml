@@ -17,6 +17,11 @@ service:
   type: ClusterIP
   port: 80
 
+ingress:
+  enabled: true
+  clbId: lb-pwc3geeg
+  host: socket.test.bimobond.com
+
 internalService:
   enabled: true
   name: socketio-internal
