@@ -16,7 +16,7 @@ spec:
       labels:
         app.kubernetes.io/name: rest-api-migrate
     spec:
-      restartPolicy: Never
+      restartPolicy: OnFailure
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
