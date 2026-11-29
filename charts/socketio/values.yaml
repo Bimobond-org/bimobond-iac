@@ -39,6 +39,7 @@ externalSecrets:
   storeName: tencent-ssm
   storeKind: ClusterSecretStore
   refreshInterval: 1h
+  secretVersion: v1
   redis:
     ssmKey: bimobond-test-redis
     host: 10.30.64.15
