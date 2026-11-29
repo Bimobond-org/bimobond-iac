@@ -1,21 +1,62 @@
-# Placeholder chart — images from GHCR; digests set by CI later.
 replicaCount: 1
-
 image:
-  repository: ghcr.io/bimobond-org/rest-api
-  tag: placeholder
+  repository: ghcr.io/bimobond-org/bimobond-api
+  tag: aee74a9653b8ceaecf718a5aa6bcc682e4b5d3ce
   pullPolicy: IfNotPresent
-
 imagePullSecrets:
   - name: ghcr-pull
-
 nameOverride: ""
 fullnameOverride: ""
-
+containerPort: 3000
 service:
-  type: ClusterIP
-  port: 80
-
-# Public REST — EdgeOne → public CLB (later)
-
-resources: {}
+  port: 3000
+config:
+  APP_ENV: test
+  NODE_ENV: production
+  TRUST_PROXY: "2"
+  STORAGE_DRIVER: local
+  EMAIL_PROVIDER: smtp
+  MODERATION_ENABLED: "false"
+  REALTIME_OUTBOX_ENABLED: "false"
+  TEMPLATE_EXPORT_PROCESSING: disabled
+  AGENT_EVENTS_ENABLED: "false"
+  WEB_APP_URL: https://web.test.bimobond.com
+  PUBLIC_APP_URL: https://web.test.bimobond.com
+  WEB_CORS_ORIGINS: https://web.test.bimobond.com,https://dash.test.bimobond.com
+externalSecrets:
+  enabled: true
+  storeName: tencent-ssm
+  storeKind: ClusterSecretStore
+  refreshInterval: 1h
+  secretVersion: v1
+  redis:
+    ssmKey: bimobond-test-redis
+    host: 10.30.64.15
+    port: 6379
+    db: 0
+  postgres:
+    ssmKey: bimobond-test-postgres-app
+    host: 10.30.64.2
+    port: 5432
+    database: bimobond
+    connectionLimit: 10
+  firebase:
+    primary: bimobond-test-socketio-firebase-primary
+terminationGracePeriodSeconds: 45
+preStopSleepSeconds: 5
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 15
+    periodSeconds: 20
+  readiness:
+    path: /readyz
+    initialDelaySeconds: 10
+    periodSeconds: 10
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi
