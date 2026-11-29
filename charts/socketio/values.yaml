@@ -55,7 +55,6 @@ externalSecrets:
   realtimeJwtSecretKey: bimobond-test-socketio-realtime-jwt-secret
   firebase:
     primary: bimobond-test-socketio-firebase-primary
-    legacy: bimobond-test-socketio-firebase-legacy
 
 terminationGracePeriodSeconds: 100
 preStopSleepSeconds: 8

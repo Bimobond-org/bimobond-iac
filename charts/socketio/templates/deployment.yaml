@@ -47,8 +47,6 @@ spec:
           env:
             - name: FIREBASE_SERVICE_ACCOUNT_PATH
               value: /secrets/firebase/primary.json
-            - name: FIREBASE_LEGACY_SERVICE_ACCOUNT_PATH
-              value: /secrets/firebase/legacy.json
           volumeMounts:
             - name: firebase
               mountPath: /secrets/firebase
