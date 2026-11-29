@@ -30,7 +30,14 @@ spec:
         - name: migrate
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["npx", "prisma", "migrate", "deploy"]
+          command:
+            - /bin/sh
+            - -c
+            - |
+              npx prisma migrate deploy
+              rc=$?
+              if [ $rc -ne 0 ]; then echo "migrate failed rc=$rc"; sleep 1800; fi
+              exit $rc
           envFrom:
             - secretRef:
                 name: rest-api-secrets

@@ -231,15 +231,6 @@ resource "tencentcloud_clb_instance" "internal" {
   tags            = merge(local.tags, { role = "clb-internal" })
 }
 
-resource "tencentcloud_clb_listener" "public_http" {
-  count = var.enable_clb_edgeone ? 1 : 0
-
-  clb_id        = tencentcloud_clb_instance.public[0].id
-  listener_name = "${local.name_prefix}-public-http"
-  protocol      = "HTTP"
-  port          = 80
-}
-
 resource "tencentcloud_clb_listener" "internal_http" {
   count = var.enable_clb_edgeone ? 1 : 0
 
@@ -270,8 +261,6 @@ resource "tencentcloud_teo_acceleration_domain" "web" {
     origin      = local.clb_public_origin
     origin_type = "IP_DOMAIN"
   }
-
-  depends_on = [tencentcloud_clb_listener.public_http]
 }
 
 resource "tencentcloud_teo_acceleration_domain" "socket" {
@@ -284,8 +273,6 @@ resource "tencentcloud_teo_acceleration_domain" "socket" {
     origin      = local.clb_public_origin
     origin_type = "IP_DOMAIN"
   }
-
-  depends_on = [tencentcloud_clb_listener.public_http]
 }
 
 resource "tencentcloud_teo_acceleration_domain" "api" {
@@ -298,8 +285,6 @@ resource "tencentcloud_teo_acceleration_domain" "api" {
     origin      = local.clb_public_origin
     origin_type = "IP_DOMAIN"
   }
-
-  depends_on = [tencentcloud_clb_listener.public_http]
 }
 
 resource "tencentcloud_teo_origin_acl" "this" {
@@ -469,8 +454,6 @@ resource "tencentcloud_tse_cngw_service" "rest_api" {
     port       = 80
     slow_start = 0
   }
-
-  depends_on = [tencentcloud_clb_listener.public_http]
 }
 
 resource "tencentcloud_tse_cngw_route" "rest_api" {

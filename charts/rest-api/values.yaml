@@ -10,6 +10,10 @@ fullnameOverride: ""
 containerPort: 3000
 service:
   port: 3000
+ingress:
+  enabled: true
+  clbId: lb-pwc3geeg
+  host: api.test.bimobond.com
 config:
   APP_ENV: test
   NODE_ENV: production
