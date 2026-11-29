@@ -19,7 +19,7 @@ service:
 
 ingress:
   enabled: true
-  clbId: lb-pwc3geeg
+  clbId: lb-gw8alw06
   host: socket.test.bimobond.com
 
 internalService:
