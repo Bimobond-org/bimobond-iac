@@ -1,7 +1,4 @@
 ---
-# Create app DB + role on TencentDB Postgres (test).
-# Prereq: VPN, KUBECONFIG, Secret postgres-root in bimobond-test (ESO or manual),
-#         export POSTGRES_APP_PASSWORD=...
 - name: Postgres bootstrap
   hosts: test
   gather_facts: false

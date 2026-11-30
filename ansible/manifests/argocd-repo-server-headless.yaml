@@ -1,4 +1,3 @@
-# Headless so DNS returns pod IP (eklet-only TKE has no kube-proxy → ClusterIP dead).
 apiVersion: v1
 kind: Service
 metadata:

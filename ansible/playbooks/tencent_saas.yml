@@ -1,5 +1,4 @@
 ---
-# Stub — tencent_saas not implemented in this slice.
 - name: Tencent SaaS config (stub)
   hosts: test
   gather_facts: false

@@ -14,7 +14,6 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: bimobond-test
-  # Manual sync until GHCR images + ghcr-pull exist
   syncPolicy:
     syncOptions:
       - CreateNamespace=true

@@ -1,5 +1,4 @@
 ---
-# Stub — bastion harden not implemented in this slice.
 - name: Bastion harden (stub)
   hosts: test
   gather_facts: false

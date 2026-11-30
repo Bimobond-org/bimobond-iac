@@ -1,4 +1,3 @@
-# Internal CLB for Argo Redis — eklet pods can reach CLB VIP but not pod IPs / ClusterIP.
 apiVersion: v1
 kind: Service
 metadata:
