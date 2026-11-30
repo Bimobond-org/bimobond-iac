@@ -30,24 +30,18 @@ module "security_groups" {
   tags        = local.tags
 
   groups = {
-    # BimoBond pods on managed TKE super nodes. Pods take ENI IPs from the app
-    # subnets, so traffic reaching them arrives from the public (CLB) subnets.
-    # With pass-to-target CLBs, client source IPs are preserved onto the pod ENI,
-    # so app SG must also allow VPC peers (e.g. Argo → Redis :6379).
     app = {
       description = "BimoBond pods: backend, web, dashboard"
       ingress = concat(
         flatten([
           for c in local.public_cidrs : [for p in var.app_ports : "ACCEPT#${c}#${p}#TCP"]
         ]),
-        # Argo Redis + repo-server RPC (eklet ENI SG; ClusterIP dead → pod IP / CLB)
         [for c in local.app_cidrs : "ACCEPT#${c}#6379#TCP"],
         [for c in local.app_cidrs : "ACCEPT#${c}#8081#TCP"],
       )
       egress = ["ACCEPT#0.0.0.0/0#ALL#ALL"]
     }
 
-    # Data tier: PostgreSQL and Redis reachable only from the app subnets.
     data = {
       description = "TencentDB PostgreSQL and Redis"
       ingress = flatten([
@@ -59,8 +53,6 @@ module "security_groups" {
       egress = ["ACCEPT#0.0.0.0/0#ALL#ALL"]
     }
 
-    # Ubuntu Desktop bastion: SSH (22) + RDP/xrdp (3389) from VPN client pool + break-glass admin_cidrs.
-    # No public IP on bastion; SSL VPN lands in 30-platform.
     ops = {
       description = "Ops Ubuntu Desktop bastion (VPN-only SSH+RDP)"
       ingress = concat(
@@ -72,8 +64,6 @@ module "security_groups" {
       egress = ["ACCEPT#0.0.0.0/0#ALL#ALL"]
     }
 
-    # Public CLB: SG shell only. Origin ACL rules live in 30-platform (address templates;
-    # gaz CIDR list exceeds lite-rule / 20-per-template console quota).
     clb-public = {
       description      = "Public CLB — EdgeOne origin only (rules in 30-platform)"
       ingress          = []
@@ -81,13 +71,11 @@ module "security_groups" {
       manage_lite_rule = false
     }
 
-    # Internal CLB: dashboard + Argo Redis VIP from VPC; dashboard from SSL VPN.
     clb-internal = {
       description = "Internal CLB — dashboard / Argo Redis (VPN / VPC)"
       ingress = [
         "ACCEPT#${var.vpc_cidr}#80#TCP",
         "ACCEPT#${var.vpn_client_cidr}#80#TCP",
-        # Eklet Argo pods reach Redis via intranet CLB VIP (ClusterIP broken).
         "ACCEPT#${var.vpc_cidr}#6379#TCP",
       ]
       egress = ["ACCEPT#0.0.0.0/0#ALL#ALL"]

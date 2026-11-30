@@ -12,17 +12,12 @@ locals {
   data_subnet_id = var.subnet_ids["data-a"]
   data_sg_id     = var.security_group_ids["data"]
 
-  # Riyadh Redis: single-AZ is whitelist-only → multi-AZ.
-  # Zone numeric IDs: AZ1 confirmed 101001 (RIYADH-NOTES); AZ2 101002 from region pairing — confirm in console if create fails.
-  # availability_zones_by_product data source is UnsupportedRegion in me-saudi-arabia.
   redis_replicas = max(var.redis.redis_replicas_num, 1)
-  redis_zone_id_az2 = 101002 # me-saudi-arabia-2
+  redis_zone_id_az2 = 101002
   redis_replica_zone_ids = [
     for _ in range(local.redis_replicas) : local.redis_zone_id_az2
   ]
 }
-
-# --- Secrets (state-local for now; SSM versions for ESO later) ---
 
 resource "random_password" "postgres" {
   length           = 24
@@ -84,8 +79,6 @@ resource "tencentcloud_ssm_secret_version" "redis" {
   })
 }
 
-# --- PostgreSQL HA PAYG (Riyadh: HA-only) ---
-
 resource "tencentcloud_postgresql_instance" "this" {
   name              = "${local.name_prefix}-pg"
   availability_zone = "me-saudi-arabia-1"
@@ -120,8 +113,6 @@ resource "tencentcloud_postgresql_instance" "this" {
   }
 }
 
-# --- Redis multi-AZ (Riyadh blocks single-AZ unless whitelisted) ---
-
 resource "tencentcloud_redis_instance" "this" {
   name               = "${local.name_prefix}-redis"
   availability_zone  = "me-saudi-arabia-1"
@@ -139,8 +130,6 @@ resource "tencentcloud_redis_instance" "this" {
   tags               = local.tags
 }
 
-# --- COS: uploads/VOD + Argo backup (Single-AZ; Riyadh Multi-AZ package unavailable) ---
-
 data "tencentcloud_user_info" "me" {}
 
 resource "random_id" "cos" {
@@ -148,7 +137,6 @@ resource "random_id" "cos" {
 }
 
 resource "tencentcloud_cos_bucket" "uploads" {
-  # COS requires BucketName-APPID
   bucket = "${local.name_prefix}-uploads-${random_id.cos.hex}-${data.tencentcloud_user_info.me.app_id}"
   acl    = "private"
 

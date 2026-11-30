@@ -32,8 +32,8 @@ variable "postgres" {
   description = "TencentDB PostgreSQL sizing (Riyadh: HA PAYG only)."
   type = object({
     cpu              = number
-    memory           = number # GB
-    storage          = number # GB
+    memory           = number
+    storage          = number
     db_major_version = string
   })
 }
@@ -42,7 +42,7 @@ variable "redis" {
   description = "TencentDB Redis sizing. type_id 17 = Redis 7.0 standard. Riyadh requires multi-AZ (replicas >= 1 + replica_zone_ids)."
   type = object({
     type_id            = number
-    mem_size           = number # MB
+    mem_size           = number
     redis_replicas_num = number
   })
 }
