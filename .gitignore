@@ -43,6 +43,7 @@ override.tf.json
 
 # --- Ansible ---
 ansible/logs/
+ansible/scripts/
 *.retry
 
 # --- Helm / local ---
