@@ -1,8 +1,8 @@
 replicaCount: 1
 
 image:
-  repository: ghcr.io/bimobond-org/web
-  tag: placeholder
+  repository: ghcr.io/bimobond-org/bimobond-web
+  tag: 775717a9c0b2c5afbfb0302c6df806c0a3601cff
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
@@ -11,8 +11,33 @@ imagePullSecrets:
 nameOverride: ""
 fullnameOverride: ""
 
-service:
-  type: ClusterIP
-  port: 80
+containerPort: 3000
 
-resources: {}
+service:
+  port: 3000
+
+ingress:
+  enabled: true
+  clbId: lb-387xl7f2
+  host: web.test.bimobond.com
+
+terminationGracePeriodSeconds: 30
+preStopSleepSeconds: 5
+
+probes:
+  liveness:
+    path: /
+    initialDelaySeconds: 15
+    periodSeconds: 20
+  readiness:
+    path: /
+    initialDelaySeconds: 10
+    periodSeconds: 10
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
