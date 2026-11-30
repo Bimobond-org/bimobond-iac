@@ -12,8 +12,6 @@ locals {
   enabled     = var.enable_observability
 }
 
-# --- Grafana admin password (sensitive output; SSM later) ---
-
 resource "random_password" "grafana_admin" {
   count = local.enabled ? 1 : 0
 
@@ -25,8 +23,6 @@ resource "random_password" "grafana_admin" {
   min_numeric      = 1
   min_special      = 1
 }
-
-# --- CLS: logset + topic (short retention) ---
 
 resource "tencentcloud_cls_logset" "this" {
   count = local.enabled ? 1 : 0
@@ -56,8 +52,6 @@ resource "tencentcloud_cls_topic" "app" {
   tags = local.tags
 }
 
-# --- TMP: Managed Prometheus (VPC + app subnet) ---
-
 resource "tencentcloud_monitor_tmp_instance" "this" {
   count = local.enabled ? 1 : 0
 
@@ -69,8 +63,6 @@ resource "tencentcloud_monitor_tmp_instance" "this" {
 
   tags = local.tags
 }
-
-# --- TMG: Managed Grafana (VPC-only; VPN for admin UI) ---
 
 resource "tencentcloud_monitor_grafana_instance" "this" {
   count = local.enabled ? 1 : 0
@@ -105,13 +97,11 @@ resource "tencentcloud_apm_instance" "this" {
   tags = local.tags
 }
 
-# --- RUM: taw instance + web project ---
-
 resource "tencentcloud_rum_taw_instance" "this" {
   count = local.enabled ? 1 : 0
 
   area_id             = var.rum_area_id
-  charge_type         = 1 # PAYG
+  charge_type         = 1
   data_retention_days = var.rum_retention_days
   instance_name       = "${local.name_prefix}-rum"
   instance_desc       = "BimoBond ${var.env} RUM"

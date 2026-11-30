@@ -15,22 +15,17 @@ locals {
   clb_public_sg_id    = try(var.security_group_ids["clb-public"], null)
   clb_internal_sg_id  = try(var.security_group_ids["clb-internal"], null)
   app_subnet_id       = try(var.subnet_ids["app-a"], null)
-  # Apex EdgeOne zone; env-prefixed apps: web.test.bimobond.com, etc.
   edgeone_web_host    = var.edgeone_zone_name != "" ? "web.${var.env}.${var.edgeone_zone_name}" : ""
   edgeone_socket_host = var.edgeone_zone_name != "" ? "socket.${var.env}.${var.edgeone_zone_name}" : ""
   edgeone_api_host    = var.edgeone_zone_name != "" ? "api.${var.env}.${var.edgeone_zone_name}" : ""
 
-  # Dynamic VIP CLB has empty clb_vips; EdgeOne origin is the CLB domain hostname.
   clb_public_origin = try(tencentcloud_clb_instance.public[0].domain, null)
 
-  # Populated after teo_origin_acl + data source (see below).
   edgeone_origin_ipv4 = try(
     data.tencentcloud_teo_origin_acl.this[0].origin_acl_info[0].current_origin_acl[0].entire_addresses[0].ipv4,
     [],
   )
 }
-
-# --- NAT + EIP (all envs — GHCR + SaaS egress) ---
 
 resource "tencentcloud_eip" "nat" {
   name = "${local.name_prefix}-nat"
@@ -40,7 +35,7 @@ resource "tencentcloud_eip" "nat" {
 resource "tencentcloud_nat_gateway" "this" {
   name                = "${local.name_prefix}-nat"
   vpc_id              = var.vpc_id
-  nat_product_version = 1 # traditional
+  nat_product_version = 1
   bandwidth           = var.nat_bandwidth
   max_concurrent      = 1000000
   assigned_eip_set    = [tencentcloud_eip.nat.public_ip]
@@ -52,15 +47,12 @@ resource "tencentcloud_route_table_entry" "default_nat" {
   destination_cidr_block = "0.0.0.0/0"
   next_type              = "NAT"
   next_hub               = tencentcloud_nat_gateway.this.id
-  # Match live API text — Tencent strips "+" to spaces; avoid ForceNew churn.
   description = "Default egress via NAT (GHCR   SaaS)"
 
   lifecycle {
     ignore_changes = [description]
   }
 }
-
-# --- SSL VPN (admin path) ---
 
 resource "tencentcloud_vpn_gateway" "ssl" {
   count = var.enable_vpn_bastion ? 1 : 0
@@ -75,7 +67,6 @@ resource "tencentcloud_vpn_gateway" "ssl" {
   tags           = local.tags
 }
 
-# VPC → SSL VPN clients (required return path; without this TCP from VPN times out)
 resource "tencentcloud_route_table_entry" "vpn_clients" {
   count = var.enable_vpn_bastion ? 1 : 0
 
@@ -103,8 +94,6 @@ resource "tencentcloud_vpn_ssl_client" "admin" {
   ssl_vpn_server_id   = tencentcloud_vpn_ssl_server.this[0].id
   ssl_vpn_client_name = "${local.name_prefix}-admin"
 }
-
-# --- Ubuntu Desktop bastion (RDP + browser → internal dashboard) ---
 
 data "tencentcloud_images" "ubuntu" {
   count = var.enable_vpn_bastion ? 1 : 0
@@ -178,8 +167,6 @@ resource "tencentcloud_instance" "bastion" {
   instance_charge_type       = "POSTPAID_BY_HOUR"
   hostname                   = "bastion"
 
-  # Ubuntu Server → Desktop + xrdp + Firefox (first boot; can take 10–20+ min)
-  # user_data_raw = plain text; user_data must be base64 (Tencent InvalidUserDataFormat)
   user_data_raw = <<-EOF
     #cloud-config
     package_update: true
@@ -291,7 +278,7 @@ resource "tencentcloud_teo_origin_acl" "this" {
   count = var.enable_clb_edgeone ? 1 : 0
 
   zone_id           = tencentcloud_teo_zone.this[0].id
-  origin_acl_family = "gaz" # console Active: Global standard (gaz-0.0.4-…)
+  origin_acl_family = "gaz"
   l7_hosts = [
     local.edgeone_web_host,
     local.edgeone_socket_host,
@@ -317,8 +304,6 @@ data "tencentcloud_teo_origin_acl" "this" {
   depends_on = [tencentcloud_teo_origin_acl.this]
 }
 
-# --- EdgeOne origin IPv4 templates (gaz; ready for SG bind when CLB policy quota allows) ---
-
 locals {
   eo_origin_chunk_files = var.enable_clb_edgeone ? fileset("${path.module}/files/edgeone_origin_ipv4", "chunk_*.txt") : toset([])
   eo_origin_chunks = {
@@ -343,8 +328,6 @@ resource "tencentcloud_address_template_group" "edgeone_origin" {
   template_ids = [for t in tencentcloud_address_template.edgeone_origin : t.id]
 }
 
-# --- TKE managed + serverless/super nodes (empty cluster → pool → endpoint) ---
-
 locals {
   app_sg_id       = try(var.security_group_ids["app"], null)
   tke_eni_subnets = var.enable_tke ? [var.subnet_ids["app-a"], var.subnet_ids["app-b"]] : []
@@ -365,7 +348,6 @@ resource "tencentcloud_kubernetes_cluster" "this" {
   cluster_max_pod_num             = 64
   cluster_max_service_num         = 256
   deletion_protection             = false
-  # Endpoints opened via tencentcloud_kubernetes_cluster_endpoint after nodes exist.
   cluster_internet = false
   cluster_intranet = false
 
@@ -407,8 +389,6 @@ resource "tencentcloud_kubernetes_cluster_endpoint" "this" {
   depends_on = [tencentcloud_kubernetes_serverless_node_pool.super]
 }
 
-# --- Cloud Native API Gateway (rest-api only; EO origin cutover later) ---
-
 resource "tencentcloud_tse_cngw_gateway" "rest" {
   count = var.enable_api_gateway ? 1 : 0
 
@@ -418,9 +398,9 @@ resource "tencentcloud_tse_cngw_gateway" "rest" {
   gateway_version            = var.api_gateway_version
   feature_version            = var.api_gateway_feature_version
   engine_region              = var.region
-  trade_type                 = 0 # postpaid
+  trade_type                 = 0
   enable_cls                 = false
-  internet_max_bandwidth_out = 0 # VPC-only until EO points at GW
+  internet_max_bandwidth_out = 0
 
   node_config {
     number        = var.api_gateway_node_count
@@ -469,6 +449,3 @@ resource "tencentcloud_tse_cngw_route" "rest_api" {
   strip_path  = false
   preserve_host = true
 }
-
-# Next: EdgeOne api.* origin → CNAG; HTTPS certs; EdgeOne DDoS Defender (prod);
-# re-bind clb-public SG to eo-origin template group.

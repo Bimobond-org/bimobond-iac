@@ -1,5 +1,3 @@
-# DRY 30-platform inputs. NAT + VPN/bastion + dual CLB/EdgeOne.
-
 locals {
   env_vars = read_terragrunt_config(find_in_parent_folders("env.hcl"))
   e        = local.env_vars.locals

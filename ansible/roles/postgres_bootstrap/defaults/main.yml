@@ -3,10 +3,8 @@ app_namespace: bimobond-test
 postgres_secret_name: postgres-root
 postgres_bootstrap_job_name: postgres-bootstrap
 postgres_bootstrap_image: postgres:15-alpine
-# From terragrunt output live/test/20-data
 postgres_host: "10.30.64.2"
 postgres_port: 5432
 postgres_app_db: bimobond
 postgres_app_user: bimobond
-# App role password: set in group_vars or export POSTGRES_APP_PASSWORD (not committed).
 postgres_app_password: "{{ lookup('env', 'POSTGRES_APP_PASSWORD') | default('', true) }}"

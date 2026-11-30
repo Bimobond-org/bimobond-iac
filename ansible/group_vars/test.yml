@@ -1,34 +1,25 @@
 ---
-# Cluster access: export KUBECONFIG before ansible-playbook (intranet kubeconfig over SSL VPN).
 kubeconfig_path: "{{ lookup('env', 'KUBECONFIG') | default('/home/osboxes/Tencent/terraform/live/test/30-platform/kubeconfig-test-intranet.yaml', true) }}"
 
 helm_wait_timeout: "20m"
 helm_atomic: false
 
-# --- Argo CD ---
 argocd_namespace: argocd
 argocd_chart_repo: https://argoproj.github.io/argo-helm
 argocd_chart_name: argo-cd
 argocd_chart_version: "7.8.13"
 argocd_release_name: argocd
-# Chart Service stays ClusterIP (chart always emits 80+443 → same pod:8080; TKE E6009 on LB).
 argocd_server_service_type: ClusterIP
-# Separate HTTP-only intranet CLB for UI (VPN)
 argocd_intranet_service_enabled: true
 argocd_intranet_service_name: argocd-server-intranet
 argocd_internal_subnet_id: subnet-9lu159io
 argocd_intranet_security_groups: sg-qgnxgfqk
-# After Helm: force headless argocd-redis + argocd-repo-server (eklet = no kube-proxy)
-# see ansible/manifests/argocd-redis-headless.yaml, argocd-repo-server-headless.yaml
-# Intranet Redis CLB VIP (argocd-redis-intranet); also set configs.params redis.server
-# App SG must allow TCP 6379 + 8081 from app CIDRs (pass-to-target / pod IP).
 argocd_redis_intranet_service_enabled: true
 argocd_redis_intranet_service_name: argocd-redis-intranet
 argocd_redis_intranet_vip: "10.30.16.37"
 
 
 
-# --- Argo Image Updater ---
 argocd_image_updater_chart_name: argocd-image-updater
 argocd_image_updater_chart_version: "0.12.0"
 argocd_image_updater_release_name: argocd-image-updater
@@ -47,11 +38,8 @@ keda_chart_name: keda
 keda_chart_version: "2.16.1"
 keda_release_name: keda
 
-# --- App / data (test) ---
 app_namespace: bimobond-test
-# terragrunt output -raw postgres_private_ip (live/test/20-data)
 postgres_host: "10.30.64.2"
 postgres_port: 5432
 postgres_app_db: bimobond
 postgres_app_user: bimobond
-# Set via env: export POSTGRES_APP_PASSWORD=...

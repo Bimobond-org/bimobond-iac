@@ -1,5 +1,3 @@
-# DRY 40-observability inputs. Gated by enable_observability in env.hcl.
-
 locals {
   env_vars = read_terragrunt_config(find_in_parent_folders("env.hcl"))
   e        = local.env_vars.locals

@@ -45,7 +45,6 @@
           server.insecure: true
           redis.server: "{{ (argocd_redis_intranet_vip ~ ':6379') if argocd_redis_intranet_vip | length > 0 else 'argocd-redis:6379' }}"
 
-# Chart redis Service template has no clusterIP knob; eklet-only TKE has no kube-proxy → ClusterIP dead.
 - name: Remove non-headless argocd-redis Service if present
   kubernetes.core.k8s:
     state: absent

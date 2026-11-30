@@ -1,12 +1,8 @@
-# Shared Terragrunt config for all environments and layers.
-# Credentials: TENCENTCLOUD_SECRET_ID / TENCENTCLOUD_SECRET_KEY (never in files).
-
 locals {
   env_vars = read_terragrunt_config(find_in_parent_folders("env.hcl"))
   region   = local.env_vars.locals.region
 }
 
-# Local state per leaf for now (ephemeral POC). Swap to COS later without changing stacks.
 remote_state {
   backend = "local"
   config = {
@@ -29,7 +25,6 @@ generate "provider" {
   EOF
 }
 
-# Inputs every leaf can rely on (env-specific files override/merge via includes).
 inputs = {
   region = local.region
   env    = local.env_vars.locals.env

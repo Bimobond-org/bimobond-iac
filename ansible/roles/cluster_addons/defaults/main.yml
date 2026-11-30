@@ -14,10 +14,8 @@ argocd_intranet_service_enabled: true
 argocd_intranet_service_name: argocd-server-intranet
 argocd_internal_subnet_id: ""
 argocd_intranet_security_groups: ""
-# Intranet Redis CLB (eklet: ClusterIP broken; pass-to-target needs app SG :6379)
 argocd_redis_intranet_service_enabled: true
 argocd_redis_intranet_service_name: argocd-redis-intranet
-# Set after first LB assign (or leave empty to discover from Service status)
 argocd_redis_intranet_vip: ""
 
 

@@ -12,7 +12,7 @@ variable "groups" {
     description      = string
     ingress          = list(string)
     egress           = list(string)
-    manage_lite_rule = optional(bool, true) # false = SG only; rules owned elsewhere (e.g. address templates)
+    manage_lite_rule = optional(bool, true)
   }))
 }
 
