@@ -84,8 +84,6 @@ resource "tencentcloud_monitor_tmp_manage_grafana_attachment" "this" {
   instance_id = tencentcloud_monitor_tmp_instance.this[0].id
 }
 
-# --- APM workspace ---
-
 resource "tencentcloud_apm_instance" "this" {
   count = local.enabled ? 1 : 0
 

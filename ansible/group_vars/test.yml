@@ -24,14 +24,12 @@ argocd_image_updater_chart_name: argocd-image-updater
 argocd_image_updater_chart_version: "0.12.0"
 argocd_image_updater_release_name: argocd-image-updater
 
-# --- External Secrets Operator ---
 eso_namespace: external-secrets
 eso_chart_repo: https://charts.external-secrets.io
 eso_chart_name: external-secrets
 eso_chart_version: "0.14.4"
 eso_release_name: external-secrets
 
-# --- KEDA ---
 keda_namespace: keda
 keda_chart_repo: https://kedacore.github.io/charts
 keda_chart_name: keda

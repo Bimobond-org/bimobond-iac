@@ -192,17 +192,12 @@ resource "tencentcloud_instance" "bastion" {
   }
 }
 
-# --- Dual CLB + EdgeOne (test: Personal plan; prod Defender deferred) ---
-
 resource "tencentcloud_clb_instance" "public" {
   count = var.enable_clb_edgeone ? 1 : 0
 
   network_type = "OPEN"
   clb_name     = "${local.name_prefix}-public"
   vpc_id       = var.vpc_id
-  # Unbound for test: gaz origin CIDR set (~312) exceeds CLB SG policy quota
-  # (ClbPolicyExceedLimit). Rely on EdgeOne origin ACL + Dynamic VIP; re-bind
-  # clb-public SG when quota raised or a slim plat-* family is available.
   security_groups = []
   tags            = merge(local.tags, { role = "clb-public" })
 }
