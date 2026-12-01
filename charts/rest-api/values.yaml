@@ -24,6 +24,15 @@ config:
   COS_PRIVATE_BUCKET: bimobond-test-uploads-2c689c00-1500771037
   COS_PUBLIC_BASE_URL: https://cdn.test.bimobond.com
   EMAIL_PROVIDER: smtp
+  EMAIL_HOST: smtp.gmail.com
+  EMAIL_PORT: "587"
+  EMAIL_FROM: "BimoBond Support <hazemsmawy@gmail.com>"
+  TAP_RETURN_ORIGINS: https://web.test.bimobond.com
+  TAP_APPLE_PAY_ENABLED: "false"
+  TAP_GOOGLE_PAY_ENABLED: "false"
+  PHONE_OTP_PROVIDER: fixed
+  ALLOW_FIXED_PHONE_OTP: "true"
+  PHONE_OTP_FIXED_CODE: "102030"
   MODERATION_ENABLED: "false"
   REALTIME_OUTBOX_ENABLED: "false"
   TEMPLATE_EXPORT_PROCESSING: disabled
@@ -50,6 +59,14 @@ externalSecrets:
     connectionLimit: 10
   cos:
     ssmKey: bimobond-test-cos
+  app:
+    bimobond-test-api-vapid: [VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY]
+    bimobond-test-api-observe: [OBSERVE_APP_KEY, OBSERVE_APP_SECRET]
+    bimobond-test-api-firebase-web: [FIREBASE_WEB_API_KEY]
+    bimobond-test-api-tap: [TAP_SECRET_KEY, TAP_PUBLIC_KEY, TAP_MERCHANT_ID]
+    bimobond-test-api-email: [EMAIL_USER, EMAIL_PASS]
+    bimobond-test-api-agent: [AGENT_API_TOKEN]
+    bimobond-test-api-openai: [OPENAI_API_KEY]
   firebase:
     primary: bimobond-test-socketio-firebase-primary
 terminationGracePeriodSeconds: 45
