@@ -5,6 +5,9 @@ image:
   pullPolicy: IfNotPresent
 imagePullSecrets:
   - name: ghcr-pull
+podAnnotations:
+  cloud.tencent.com/inject-nodejs: "true"
+  cloud.tencent.com/otel-service-name: rest-api
 nameOverride: ""
 fullnameOverride: ""
 containerPort: 3000
