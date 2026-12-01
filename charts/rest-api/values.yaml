@@ -18,7 +18,11 @@ config:
   APP_ENV: test
   NODE_ENV: production
   TRUST_PROXY: "2"
-  STORAGE_DRIVER: local
+  STORAGE_DRIVER: cos
+  COS_REGION: me-saudi-arabia
+  COS_PUBLIC_BUCKET: bimobond-test-media-2c689c00-1500771037
+  COS_PRIVATE_BUCKET: bimobond-test-uploads-2c689c00-1500771037
+  COS_PUBLIC_BASE_URL: https://cdn.test.bimobond.com
   EMAIL_PROVIDER: smtp
   MODERATION_ENABLED: "false"
   REALTIME_OUTBOX_ENABLED: "false"
@@ -44,6 +48,8 @@ externalSecrets:
     port: 5432
     database: bimobond
     connectionLimit: 10
+  cos:
+    ssmKey: bimobond-test-cos
   firebase:
     primary: bimobond-test-socketio-firebase-primary
 terminationGracePeriodSeconds: 45
