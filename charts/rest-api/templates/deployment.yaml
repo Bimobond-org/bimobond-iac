@@ -51,10 +51,14 @@ spec:
               value: "{{ .Values.containerPort }}"
             - name: FIREBASE_SERVICE_ACCOUNT_PATH
               value: /secrets/firebase/primary.json
+            - name: STORAGE_SCRATCH_DIR
+              value: /tmp/scratch
           volumeMounts:
             - name: firebase
               mountPath: /secrets/firebase
               readOnly: true
+            - name: scratch
+              mountPath: /tmp/scratch
           lifecycle:
             preStop:
               exec:
@@ -81,3 +85,5 @@ spec:
         - name: firebase
           secret:
             secretName: rest-api-firebase
+        - name: scratch
+          emptyDir: {}

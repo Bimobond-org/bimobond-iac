@@ -18,15 +18,25 @@ config:
   APP_ENV: test
   NODE_ENV: production
   TRUST_PROXY: "2"
+  # Flip to cos only after COS_*_BUCKET + SSM COS_SECRET_* are set (boot throws otherwise).
   STORAGE_DRIVER: local
+  STORAGE_SCRATCH_DIR: /tmp/scratch
+  COS_REGION: me-riyadh
+  COS_PUBLIC_BASE_URL: https://cdn.test.bimobond.com
   EMAIL_PROVIDER: smtp
   MODERATION_ENABLED: "false"
-  REALTIME_OUTBOX_ENABLED: "false"
+  # Scope B: clients on socketio only; keep consumers live before syncing this.
+  REALTIME_OUTBOX_ENABLED: "true"
+  REALTIME_INTERNAL_URL: http://socketio-internal:3001
   TEMPLATE_EXPORT_PROCESSING: disabled
   AGENT_EVENTS_ENABLED: "false"
+  PHONE_OTP_PROVIDER: fixed
+  ALLOW_FIXED_PHONE_OTP: "true"
+  PHONE_OTP_FIXED_CODE: "102030"
   WEB_APP_URL: https://web.test.bimobond.com
   PUBLIC_APP_URL: https://web.test.bimobond.com
   WEB_CORS_ORIGINS: https://web.test.bimobond.com,https://dash.test.bimobond.com
+  TAP_WEBHOOK_URL: https://api.test.bimobond.com/payments/tap/webhook
 externalSecrets:
   enabled: true
   storeName: tencent-ssm
@@ -46,6 +56,8 @@ externalSecrets:
     connectionLimit: 10
   firebase:
     primary: bimobond-test-socketio-firebase-primary
+  # Same SSM key as charts/socketio INTERNAL_EMIT_SECRET (presence + kick auth).
+  internalEmitSecretKey: bimobond-test-socketio-internal-emit-secret
 terminationGracePeriodSeconds: 45
 preStopSleepSeconds: 5
 probes:
