@@ -50,6 +50,10 @@ spec:
           env:
             - name: FIREBASE_SERVICE_ACCOUNT_PATH
               value: /secrets/firebase/primary.json
+            {{- with .Values.nodeMaxOldSpaceMb }}
+            - name: NODE_OPTIONS
+              value: "--max-old-space-size={{ . }}"
+            {{- end }}
           volumeMounts:
             - name: firebase
               mountPath: /secrets/firebase
