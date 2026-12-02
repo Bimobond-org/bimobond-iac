@@ -8,6 +8,10 @@ image:
 imagePullSecrets:
   - name: ghcr-pull
 
+podAnnotations:
+  cloud.tencent.com/inject-nodejs: "true"
+  cloud.tencent.com/otel-service-name: dashboard
+
 nameOverride: ""
 fullnameOverride: ""
 

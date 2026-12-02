@@ -1,3 +1,4 @@
+# Placeholder chart — images from GHCR; digests set by CI later.
 replicaCount: 1
 
 image:
@@ -8,11 +9,17 @@ image:
 imagePullSecrets:
   - name: ghcr-pull
 
+podAnnotations:
+  cloud.tencent.com/inject-nodejs: "true"
+  cloud.tencent.com/otel-service-name: backend
+
 nameOverride: ""
 fullnameOverride: ""
 
 service:
   type: ClusterIP
   port: 3000
+
+# Cluster-internal NestJS API
 
 resources: {}
