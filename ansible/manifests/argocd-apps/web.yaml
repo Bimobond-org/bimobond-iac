@@ -11,9 +11,16 @@ spec:
     repoURL: https://github.com/Bimobond-org/bimobond-iac.git
     targetRevision: main
     path: charts/web
+    helm:
+      valueFiles:
+        - values.yaml
+        - ../../envs/test/images/web.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: bimobond-test
   syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true

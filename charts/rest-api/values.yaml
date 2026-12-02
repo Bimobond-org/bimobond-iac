@@ -1,7 +1,6 @@
 replicaCount: 1
 image:
   repository: ghcr.io/bimobond-org/bimobond-api
-  tag: aee74a9653b8ceaecf718a5aa6bcc682e4b5d3ce
   pullPolicy: IfNotPresent
 imagePullSecrets:
   - name: ghcr-pull
