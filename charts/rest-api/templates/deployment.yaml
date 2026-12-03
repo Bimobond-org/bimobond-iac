@@ -8,6 +8,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "1"
 spec:
   replicas: {{ .Values.replicaCount }}
+  progressDeadlineSeconds: {{ .Values.progressDeadlineSeconds }}
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -62,6 +63,8 @@ spec:
             - name: firebase
               mountPath: /secrets/firebase
               readOnly: true
+            - name: scratch
+              mountPath: /tmp/scratch
           lifecycle:
             preStop:
               exec:
@@ -88,3 +91,6 @@ spec:
         - name: firebase
           secret:
             secretName: rest-api-firebase
+        - name: scratch
+          emptyDir:
+            sizeLimit: {{ .Values.scratchSizeLimit }}

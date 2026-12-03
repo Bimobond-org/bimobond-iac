@@ -1,4 +1,6 @@
 replicaCount: 1
+progressDeadlineSeconds: 1800
+scratchSizeLimit: 10Gi
 image:
   repository: ghcr.io/bimobond-org/bimobond-api
   pullPolicy: IfNotPresent
