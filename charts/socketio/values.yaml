@@ -7,14 +7,13 @@ image:
 imagePullSecrets:
   - name: ghcr-pull
 
-podAnnotations:
-  cloud.tencent.com/inject-nodejs: "true"
-  cloud.tencent.com/otel-service-name: socketio
+podAnnotations: {}
 
 nameOverride: ""
 fullnameOverride: ""
 
 containerPort: 3001
+metricsPort: 9464
 
 service:
   type: ClusterIP
@@ -41,6 +40,17 @@ config:
   CORS_ORIGINS: https://web.test.bimobond.com,https://dash.test.bimobond.com
   WEB_CORS_ORIGINS: ""
   WEB_APP_URL: https://web.test.bimobond.com
+  LOG_FORMAT: json
+  OTEL_EXPORTER_OTLP_ENDPOINT: https://pl.me-saudi-arabia.apm.tencentcs.com:4320
+  OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+  OTEL_EXPORTER_OTLP_COMPRESSION: gzip
+  OTEL_SERVICE_NAME: socketio
+  OTEL_PROPAGATORS: tracecontext,baggage
+  OTEL_TRACES_SAMPLER: parentbased_traceidratio
+  OTEL_TRACES_SAMPLER_ARG: "0.2"
+  OTEL_METRICS_EXPORTER: prometheus
+  OTEL_EXPORTER_PROMETHEUS_PORT: "9464"
+  OTEL_EXPORTER_PROMETHEUS_HOST: "0.0.0.0"
 
 externalSecrets:
   enabled: true
@@ -63,6 +73,13 @@ externalSecrets:
   realtimeJwtSecretKey: bimobond-test-socketio-realtime-jwt-secret
   firebase:
     primary: bimobond-test-socketio-firebase-primary
+  apm:
+    ssmKey: bimobond-test-apm
+    environment: test
+
+podMonitor:
+  enabled: true
+  interval: 30s
 
 terminationGracePeriodSeconds: 100
 preStopSleepSeconds: 8
