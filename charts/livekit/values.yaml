@@ -21,6 +21,8 @@ server:
   turn:
     domain: turn.test.bimobond.com
     udpPort: 3478
+    relayRangeStart: 50101
+    relayRangeEnd: 50200
   rtmpBaseUrl: rtmp://rtmp.test.bimobond.com:1935/x
   webhookUrl: http://rest-api:3000/lives/webhooks/livekit
   room:
