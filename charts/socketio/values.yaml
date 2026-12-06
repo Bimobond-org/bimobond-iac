@@ -37,7 +37,7 @@ config:
   TRUST_PROXY: "2"
   BACKEND_HTTP_TIMEOUT_MS: "10000"
   BACKEND_URL: http://rest-api:3000
-  CORS_ORIGINS: https://web.test.bimobond.com,https://dash.test.bimobond.com
+  CORS_ORIGINS: https://web.test.bimobond.com,https://dash.test.bimobond.com,http://dash.test.bimobond.com
   WEB_CORS_ORIGINS: ""
   WEB_APP_URL: https://web.test.bimobond.com
   LOG_FORMAT: json
