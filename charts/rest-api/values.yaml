@@ -44,6 +44,13 @@ config:
   PUBLIC_APP_URL: https://web.test.bimobond.com
   WEB_CORS_ORIGINS: https://web.test.bimobond.com,https://dash.test.bimobond.com
   LOG_FORMAT: json
+  LIVEKIT_URL: wss://rtc.test.bimobond.com
+  LIVEKIT_HTTP_URL: http://livekit:7880
+  LIVEKIT_EGRESS_S3_BUCKET: bimobond-test-media-2c689c00-1500771037
+  LIVEKIT_EGRESS_S3_REGION: me-saudi-arabia
+  LIVEKIT_EGRESS_S3_ENDPOINT: https://cos.me-saudi-arabia.myqcloud.com
+  LIVEKIT_EGRESS_S3_FORCE_PATH_STYLE: "false"
+  LIVEKIT_EGRESS_PUBLIC_BASE: https://cdn.test.bimobond.com
   OTEL_EXPORTER_OTLP_ENDPOINT: https://pl.me-saudi-arabia.apm.tencentcs.com:4320
   OTEL_EXPORTER_OTLP_PROTOCOL: grpc
   OTEL_EXPORTER_OTLP_COMPRESSION: gzip
@@ -80,6 +87,8 @@ externalSecrets:
     bimobond-test-api-email: [EMAIL_USER, EMAIL_PASS]
     bimobond-test-api-agent: [AGENT_API_TOKEN]
     bimobond-test-api-openai: [OPENAI_API_KEY]
+    bimobond-test-api-livekit: [LIVEKIT_API_KEY, LIVEKIT_API_SECRET]
+    bimobond-test-api-livekit-egress: [LIVEKIT_EGRESS_S3_ACCESS_KEY, LIVEKIT_EGRESS_S3_SECRET]
   firebase:
     primary: bimobond-test-socketio-firebase-primary
   apm:

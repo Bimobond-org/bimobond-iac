@@ -1,0 +1,89 @@
+nameOverride: ""
+fullnameOverride: ""
+
+redis:
+  host: 10.30.64.15
+  port: 6379
+  db: 1
+
+server:
+  image:
+    repository: livekit/livekit-server
+    tag: v1.13.11
+    pullPolicy: IfNotPresent
+  eipId: ""
+  nodeIp: ""
+  securityGroupId: ""
+  port: 7880
+  tcpPort: 7881
+  udpPortStart: 50000
+  udpPortEnd: 50100
+  turn:
+    domain: turn.test.bimobond.com
+    udpPort: 3478
+  rtmpBaseUrl: rtmp://rtmp.test.bimobond.com:1935/x
+  webhookUrl: http://rest-api:3000/lives/webhooks/livekit
+  room:
+    emptyTimeout: 180
+    maxParticipants: 5000
+  hostSysctls: '[{"name":"net.core.rmem_max","value":"5000000"},{"name":"net.core.wmem_max","value":"5000000"}]'
+  terminationGracePeriodSeconds: 3600
+  ingress:
+    clbId: ""
+    host: rtc.test.bimobond.com
+  resources:
+    requests:
+      cpu: "2"
+      memory: 4Gi
+    limits:
+      cpu: "2"
+      memory: 4Gi
+
+egress:
+  enabled: true
+  image:
+    repository: livekit/egress
+    tag: v1.15.0
+    pullPolicy: IfNotPresent
+  healthPort: 8080
+  shmSize: 2Gi
+  s3:
+    bucket: bimobond-test-media-2c689c00-1500771037
+    region: me-saudi-arabia
+    endpoint: https://cos.me-saudi-arabia.myqcloud.com
+  terminationGracePeriodSeconds: 3600
+  resources:
+    requests:
+      cpu: "4"
+      memory: 8Gi
+    limits:
+      cpu: "4"
+      memory: 8Gi
+
+rtmp:
+  enabled: true
+  image:
+    repository: livekit/ingress
+    tag: v1.6.0
+    pullPolicy: IfNotPresent
+  eipId: ""
+  securityGroupId: ""
+  port: 1935
+  healthPort: 7888
+  terminationGracePeriodSeconds: 3600
+  resources:
+    requests:
+      cpu: "4"
+      memory: 4Gi
+    limits:
+      cpu: "4"
+      memory: 4Gi
+
+externalSecrets:
+  storeName: tencent-ssm
+  storeKind: ClusterSecretStore
+  refreshInterval: 1h
+  secretVersion: v1
+  livekitKey: bimobond-test-api-livekit
+  egressKey: bimobond-test-api-livekit-egress
+  redisKey: bimobond-test-redis

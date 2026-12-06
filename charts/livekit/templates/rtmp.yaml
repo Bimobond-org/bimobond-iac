@@ -1,0 +1,86 @@
+{{- if .Values.rtmp.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "livekit.fullname" . }}-rtmp
+  labels:
+    {{- include "livekit.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rtmp
+spec:
+  clusterIP: None
+  ports:
+    - port: {{ .Values.rtmp.port }}
+      targetPort: rtmp
+      protocol: TCP
+      name: rtmp
+  selector:
+    {{- include "livekit.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: rtmp
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "livekit.fullname" . }}-rtmp
+  labels:
+    {{- include "livekit.labels" . | nindent 4 }}
+    app.kubernetes.io/component: rtmp
+spec:
+  replicas: 1
+  serviceName: {{ include "livekit.fullname" . }}-rtmp
+  selector:
+    matchLabels:
+      {{- include "livekit.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: rtmp
+  template:
+    metadata:
+      labels:
+        {{- include "livekit.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: rtmp
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/externalsecret.yaml") . | sha256sum }}
+        eks.tke.cloud.tencent.com/eip-id-list: {{ required "rtmp.eipId" .Values.rtmp.eipId | quote }}
+        eks.tke.cloud.tencent.com/security-group-id: {{ required "rtmp.securityGroupId" .Values.rtmp.securityGroupId | quote }}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.rtmp.terminationGracePeriodSeconds }}
+      containers:
+        - name: ingress
+          image: "{{ .Values.rtmp.image.repository }}:{{ .Values.rtmp.image.tag }}"
+          imagePullPolicy: {{ .Values.rtmp.image.pullPolicy }}
+          env:
+            - name: INGRESS_CONFIG_FILE
+              value: /etc/ingress/ingress.yaml
+          ports:
+            - name: rtmp
+              containerPort: {{ .Values.rtmp.port }}
+              protocol: TCP
+            - name: health
+              containerPort: {{ .Values.rtmp.healthPort }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          {{- with .Values.rtmp.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/ingress
+              readOnly: true
+      volumes:
+        - name: config
+          secret:
+            secretName: {{ include "livekit.fullname" . }}-config
+            items:
+              - key: ingress.yaml
+                path: ingress.yaml
+{{- end }}

@@ -1,0 +1,10 @@
+server:
+  eipId: eip-2qdais5i
+  nodeIp: 43.164.84.30
+  securityGroupId: sg-in1q8gps
+  ingress:
+    clbId: lb-27x1isci
+
+rtmp:
+  eipId: eip-gvdqnvmy
+  securityGroupId: sg-56uyj35y

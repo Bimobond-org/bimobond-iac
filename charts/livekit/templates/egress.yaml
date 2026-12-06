@@ -1,0 +1,73 @@
+{{- if .Values.egress.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "livekit.fullname" . }}-egress
+  labels:
+    {{- include "livekit.labels" . | nindent 4 }}
+    app.kubernetes.io/component: egress
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "livekit.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: egress
+  template:
+    metadata:
+      labels:
+        {{- include "livekit.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: egress
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/externalsecret.yaml") . | sha256sum }}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.egress.terminationGracePeriodSeconds }}
+      containers:
+        - name: egress
+          image: "{{ .Values.egress.image.repository }}:{{ .Values.egress.image.tag }}"
+          imagePullPolicy: {{ .Values.egress.image.pullPolicy }}
+          env:
+            - name: EGRESS_CONFIG_FILE
+              value: /etc/egress/egress.yaml
+          ports:
+            - name: health
+              containerPort: {{ .Values.egress.healthPort }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          {{- with .Values.egress.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/egress
+              readOnly: true
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        - name: config
+          secret:
+            secretName: {{ include "livekit.fullname" . }}-config
+            items:
+              - key: egress.yaml
+                path: egress.yaml
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: {{ .Values.egress.shmSize }}
+{{- end }}
