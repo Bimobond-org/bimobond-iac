@@ -12,7 +12,7 @@ storage:
   bucket: ""
   region: me-saudi-arabia
   endpoint: cos.me-saudi-arabia.myqcloud.com
-  bucketLookupType: virtual-hosted
+  bucketLookupType: virtual-hosted-style
 
 persistence:
   storageClassName: cbs
