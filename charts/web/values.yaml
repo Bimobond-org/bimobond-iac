@@ -7,9 +7,7 @@ image:
 imagePullSecrets:
   - name: ghcr-pull
 
-podAnnotations:
-  cloud.tencent.com/inject-nodejs: "true"
-  cloud.tencent.com/otel-service-name: web
+podAnnotations: {}
 
 nameOverride: ""
 fullnameOverride: ""
@@ -29,13 +27,29 @@ preStopSleepSeconds: 5
 
 probes:
   liveness:
-    path: /
+    path: /healthz
     initialDelaySeconds: 15
     periodSeconds: 20
   readiness:
-    path: /
+    path: /healthz
     initialDelaySeconds: 10
     periodSeconds: 10
+
+otel:
+  OTEL_EXPORTER_OTLP_ENDPOINT: https://pl.me-saudi-arabia.apm.tencentcs.com:4320
+  OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+  OTEL_EXPORTER_OTLP_COMPRESSION: gzip
+  OTEL_SERVICE_NAME: web
+
+externalSecrets:
+  enabled: true
+  storeName: tencent-ssm
+  storeKind: ClusterSecretStore
+  refreshInterval: 1h
+  secretVersion: v1
+  apm:
+    ssmKey: bimobond-test-apm
+    environment: test
 
 nodeMaxOldSpaceMb: 384
 

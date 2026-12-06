@@ -40,11 +40,20 @@ spec:
             - name: http
               containerPort: {{ .Values.containerPort }}
               protocol: TCP
+          {{- if .Values.externalSecrets.enabled }}
+          envFrom:
+            - secretRef:
+                name: {{ include "dashboard.fullname" . }}-secrets
+          {{- end }}
           env:
             - name: PORT
               value: "{{ .Values.containerPort }}"
             - name: HOSTNAME
               value: 0.0.0.0
+            {{- range $k, $v := .Values.otel }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
             {{- with .Values.nodeMaxOldSpaceMb }}
             - name: NODE_OPTIONS
               value: "--max-old-space-size={{ . }}"
