@@ -6,6 +6,13 @@ redis:
   port: 6379
   db: 1
 
+metrics:
+  port: 9464
+
+podMonitor:
+  enabled: true
+  interval: 30s
+
 server:
   image:
     repository: livekit/livekit-server

@@ -99,6 +99,9 @@ spec:
             - name: turn-udp
               containerPort: {{ .Values.server.turn.udpPort }}
               protocol: UDP
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+              protocol: TCP
           livenessProbe:
             httpGet:
               path: /
