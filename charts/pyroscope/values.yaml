@@ -1,0 +1,43 @@
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: grafana/pyroscope
+  tag: 2.5.1
+  pullPolicy: IfNotPresent
+
+port: 4040
+
+storage:
+  bucket: ""
+  region: me-saudi-arabia
+  endpoint: cos.me-saudi-arabia.myqcloud.com
+  bucketLookupType: virtual-hosted
+
+persistence:
+  storageClassName: cbs
+  size: 20Gi
+
+resources:
+  requests:
+    cpu: "1"
+    memory: 2Gi
+  limits:
+    cpu: "1"
+    memory: 2Gi
+
+terminationGracePeriodSeconds: 120
+
+clb:
+  id: ""
+
+podMonitor:
+  enabled: true
+  interval: 30s
+
+externalSecrets:
+  storeName: tencent-ssm
+  storeKind: ClusterSecretStore
+  refreshInterval: 1h
+  secretVersion: v1
+  key: bimobond-test-api-pyroscope

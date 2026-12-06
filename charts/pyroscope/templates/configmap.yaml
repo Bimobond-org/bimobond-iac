@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "pyroscope.fullname" . }}-config
+  labels:
+    {{- include "pyroscope.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    storage:
+      backend: s3
+      s3:
+        bucket_name: {{ required "storage.bucket" .Values.storage.bucket }}
+        region: {{ .Values.storage.region }}
+        endpoint: {{ .Values.storage.endpoint }}
+        bucket_lookup_type: {{ .Values.storage.bucketLookupType }}
+        access_key_id: ${PYROSCOPE_S3_ACCESS_KEY}
+        secret_access_key: ${PYROSCOPE_S3_SECRET}
