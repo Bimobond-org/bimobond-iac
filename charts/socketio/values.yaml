@@ -78,7 +78,7 @@ externalSecrets:
     environment: test
 
 podMonitor:
-  enabled: true
+  enabled: false
   interval: 30s
 
 terminationGracePeriodSeconds: 100

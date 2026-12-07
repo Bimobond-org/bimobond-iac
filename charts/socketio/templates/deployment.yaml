@@ -51,6 +51,10 @@ spec:
             - secretRef:
                 name: socketio-secrets
           env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
             - name: FIREBASE_SERVICE_ACCOUNT_PATH
               value: /secrets/firebase/primary.json
             {{- with .Values.nodeMaxOldSpaceMb }}

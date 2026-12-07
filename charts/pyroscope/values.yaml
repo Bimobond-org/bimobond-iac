@@ -32,7 +32,7 @@ clb:
   id: ""
 
 podMonitor:
-  enabled: true
+  enabled: false
   interval: 30s
 
 externalSecrets:

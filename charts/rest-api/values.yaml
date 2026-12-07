@@ -97,7 +97,7 @@ externalSecrets:
     ssmKey: bimobond-test-apm
     environment: test
 podMonitor:
-  enabled: true
+  enabled: false
   interval: 30s
 terminationGracePeriodSeconds: 45
 preStopSleepSeconds: 5

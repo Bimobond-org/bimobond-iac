@@ -54,6 +54,10 @@ spec:
             - secretRef:
                 name: rest-api-secrets
           env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
             - name: PORT
               value: "{{ .Values.containerPort }}"
             - name: FIREBASE_SERVICE_ACCOUNT_PATH
