@@ -45,6 +45,9 @@ config:
   OTEL_EXPORTER_OTLP_PROTOCOL: grpc
   OTEL_EXPORTER_OTLP_COMPRESSION: gzip
   OTEL_SERVICE_NAME: socketio
+  PYROSCOPE_SERVER_ADDRESS: http://pyroscope:4040
+  PYROSCOPE_APPLICATION_NAME: socketio
+  PYROSCOPE_TAGS: env=test
   OTEL_PROPAGATORS: tracecontext,baggage
   OTEL_TRACES_SAMPLER: parentbased_traceidratio
   OTEL_TRACES_SAMPLER_ARG: "0.2"
