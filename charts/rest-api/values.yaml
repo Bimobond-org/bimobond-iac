@@ -37,7 +37,8 @@ config:
   ALLOW_FIXED_PHONE_OTP: "true"
   PHONE_OTP_FIXED_CODE: "102030"
   MODERATION_ENABLED: "false"
-  REALTIME_OUTBOX_ENABLED: "false"
+  REALTIME_OUTBOX_ENABLED: "true"
+  REALTIME_INTERNAL_URL: http://socketio-internal:3001
   TEMPLATE_EXPORT_PROCESSING: disabled
   AGENT_EVENTS_ENABLED: "false"
   WEB_APP_URL: https://web.test.bimobond.com
@@ -80,6 +81,7 @@ externalSecrets:
     connectionLimit: 10
   cos:
     ssmKey: bimobond-test-cos
+  internalEmitSecretKey: bimobond-test-socketio-internal-emit-secret
   app:
     bimobond-test-api-vapid: [VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY]
     bimobond-test-api-firebase-web: [FIREBASE_WEB_API_KEY]
