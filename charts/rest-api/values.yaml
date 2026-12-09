@@ -41,6 +41,10 @@ config:
   REALTIME_INTERNAL_URL: http://socketio-internal:3001
   TEMPLATE_EXPORT_PROCESSING: disabled
   AGENT_EVENTS_ENABLED: "false"
+  # Saudi phone login on TEST — fixed OTP (never enable on prod values)
+  PHONE_OTP_PROVIDER: fixed
+  ALLOW_FIXED_PHONE_OTP: "true"
+  PHONE_OTP_FIXED_CODE: "102030"
   WEB_APP_URL: https://web.test.bimobond.com
   PUBLIC_APP_URL: https://web.test.bimobond.com
   WEB_CORS_ORIGINS: https://web.test.bimobond.com,https://dash.test.bimobond.com,http://dash.test.bimobond.com
