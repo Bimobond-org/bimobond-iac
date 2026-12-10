@@ -36,6 +36,7 @@ chromeStart:
 
 squid:
   image: alpine:3.22
+  hostAliases: []
   resources:
     requests:
       cpu: 500m
@@ -46,7 +47,7 @@ squid:
 
 session:
   image: kasmweb/chrome:1.18.0
-  launchUrl: https://dash.test.bimobond.com/
+  launchUrl: http://dash.test.bimobond.com/
   appArgs: --kiosk --no-first-run
   idleSeconds: 1800
   noUserSeconds: 600

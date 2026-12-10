@@ -29,7 +29,7 @@ data:
     via off
     forwarded_for delete
     access_log stdio:/var/log/squid/access.log squid
-    cache_log stdio:/dev/stderr
+    cache_log /dev/null
     logfile_rotate 0
     pid_filename /run/squid.pid
     coredump_dir /var/cache/squid
@@ -82,6 +82,10 @@ spec:
     spec:
       enableServiceLinks: false
       automountServiceAccountToken: false
+      {{- with .Values.squid.hostAliases }}
+      hostAliases:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: squid
           image: {{ .Values.squid.image }}

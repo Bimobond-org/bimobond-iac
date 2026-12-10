@@ -10,3 +10,8 @@ externalSecrets:
   prefix: bimobond-test-dash
 users:
   bimo: 7001
+squid:
+  hostAliases:
+    - ip: 10.30.16.6
+      hostnames:
+        - dash.test.bimobond.com

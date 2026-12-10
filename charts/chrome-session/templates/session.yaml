@@ -32,10 +32,7 @@ metadata:
     {{- include "cs.labels" . | nindent 4 }}
 data:
   policy.json: |
-    {{- $allow := list }}
-    {{- range .Values.allowlist }}
-    {{- $allow = append $allow (printf "https://%s" .) }}
-    {{- end }}
+    {{- $allow := .Values.allowlist }}
     {{- dict
       "ProxySettings" (dict "ProxyMode" "fixed_servers" "ProxyServer" (printf "%s:%v" (required "clb.vip" .Values.clb.vip) .Values.ports.squid))
       "URLBlocklist" (list "*" "chrome://*" "file://*")
