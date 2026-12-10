@@ -1,0 +1,12 @@
+clb:
+  id: lb-ku4euw14
+  vip: 10.30.16.44
+kubeApi: https://10.30.16.17
+securityGroups:
+  chrome: sg-hwfjh886
+  squid: sg-28brube0
+  chromeStart: sg-5b30i7v0
+externalSecrets:
+  prefix: bimobond-test-dash
+users:
+  bimo: 7001

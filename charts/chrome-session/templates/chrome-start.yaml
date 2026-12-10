@@ -1,0 +1,162 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chrome-start
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+data:
+  chrome_start.py: |-
+{{ .Files.Get "files/chrome_start.py" | indent 4 }}
+  users.json: {{ .Values.users | toJson | quote }}
+  pod-template.json: {{ include "cs.sessionPod" . | fromYaml | toJson | quote }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: chrome-start
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: chrome-start
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["create", "get", "list", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: chrome-start
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: chrome-start
+subjects:
+  - kind: ServiceAccount
+    name: chrome-start
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: chrome-start-tls
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  {{- include "cs.store" . | nindent 2 }}
+  target:
+    name: chrome-start-tls
+    creationPolicy: Owner
+  dataFrom:
+    - extract:
+        key: {{ include "cs.secret" (dict "root" . "name" "chrome-start-tls") }}
+        version: {{ .Values.externalSecrets.version }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chrome-start
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "cs.selector" "chrome-start" | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cs.selector" "chrome-start" | nindent 8 }}
+      annotations:
+        checksum/config: {{ include "cs.sessionPod" . | cat (.Files.Get "files/chrome_start.py") (toJson .Values.users) | sha256sum }}
+        eks.tke.cloud.tencent.com/security-group-id: {{ required "securityGroups.chromeStart" .Values.securityGroups.chromeStart | quote }}
+    spec:
+      serviceAccountName: chrome-start
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+      containers:
+        - name: chrome-start
+          image: {{ .Values.chromeStart.image }}
+          command: ["python3", "/app/chrome_start.py"]
+          env:
+            - name: KUBE_API
+              value: {{ required "kubeApi" .Values.kubeApi | quote }}
+            - name: USERS_FILE
+              value: /app/users.json
+            - name: TEMPLATE_FILE
+              value: /app/pod-template.json
+            - name: TLS_CA
+              value: /tls/ca.crt
+            - name: TLS_CRT
+              value: /tls/tls.crt
+            - name: TLS_KEY
+              value: /tls/tls.key
+            - name: PORT
+              value: {{ .Values.ports.chromeStart | quote }}
+            - name: READY_TIMEOUT
+              value: {{ .Values.chromeStart.readyTimeout | quote }}
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          ports:
+            - name: https
+              containerPort: {{ .Values.ports.chromeStart }}
+              protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: https
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.chromeStart.resources | nindent 12 }}
+          volumeMounts:
+            - name: app
+              mountPath: /app
+              readOnly: true
+            - name: tls
+              mountPath: /tls
+              readOnly: true
+      volumes:
+        - name: app
+          configMap:
+            name: chrome-start
+        - name: tls
+          secret:
+            secretName: chrome-start-tls
+            defaultMode: 0440
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chrome-start
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+  annotations:
+    {{- include "cs.clb" . | nindent 4 }}
+spec:
+  type: LoadBalancer
+  selector:
+    {{- include "cs.selector" "chrome-start" | nindent 4 }}
+  ports:
+    - name: https
+      port: {{ .Values.ports.chromeStart }}
+      targetPort: https
+      protocol: TCP

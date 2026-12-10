@@ -1,0 +1,3 @@
+files/test_*.py
+__pycache__/
+*.pyc

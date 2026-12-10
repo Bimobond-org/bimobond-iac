@@ -1,0 +1,6 @@
+apiVersion: v2
+name: chrome-session
+description: BimoBond dashboard access (per-user Chrome sessions behind the dashboard VPN, Squid egress allowlist, chrome-start)
+type: application
+version: 0.1.0
+appVersion: "1.18.0"

@@ -1,0 +1,132 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: squid
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+data:
+  allowlist.txt: |
+    {{- range .Values.allowlist }}
+    {{ . }}
+    {{- end }}
+  squid.conf: |
+    http_port {{ .Values.ports.squid }} ssl-bump tls-cert=/etc/squid-ca/ca.crt tls-key=/etc/squid-ca/ca.key generate-host-certificates=on dynamic_cert_mem_cache_size=16MB
+    sslcrtd_program /usr/lib/squid/security_file_certgen -s /var/cache/squid/ssl_db -M 16MB
+    sslcrtd_children 5
+    acl step1 at_step SslBump1
+    acl allowed dstdomain "/etc/squid-conf/allowlist.txt"
+    acl SSL_ports port 443
+    acl Safe_ports port 80 443
+    acl CONNECT method CONNECT
+    http_access deny !Safe_ports
+    http_access deny CONNECT !SSL_ports
+    http_access allow allowed
+    http_access deny all
+    ssl_bump peek step1
+    ssl_bump bump all
+    http_upgrade_request_protocols websocket allow all
+    cache deny all
+    via off
+    forwarded_for delete
+    access_log stdio:/var/log/squid/access.log squid
+    cache_log stdio:/dev/stderr
+    logfile_rotate 0
+    pid_filename /run/squid.pid
+    coredump_dir /var/cache/squid
+  start.sh: |
+    set -eu
+    apk add --no-cache squid
+    rm -rf /var/cache/squid/ssl_db
+    /usr/lib/squid/security_file_certgen -c -s /var/cache/squid/ssl_db -M 16MB
+    chown -R squid:squid /var/cache/squid /var/log/squid
+    exec squid -N -d 1 -f /etc/squid-conf/squid.conf
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: squid-ca
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  {{- include "cs.store" . | nindent 2 }}
+  target:
+    name: squid-ca
+    creationPolicy: Owner
+  dataFrom:
+    - extract:
+        key: {{ include "cs.secret" (dict "root" . "name" "squid-ca") }}
+        version: {{ .Values.externalSecrets.version }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: squid
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "cs.selector" "squid" | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cs.selector" "squid" | nindent 8 }}
+      annotations:
+        checksum/config: {{ toJson .Values.allowlist | cat (toString .Values.ports.squid) | sha256sum }}
+        eks.tke.cloud.tencent.com/security-group-id: {{ required "securityGroups.squid" .Values.securityGroups.squid | quote }}
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      containers:
+        - name: squid
+          image: {{ .Values.squid.image }}
+          command: ["/bin/sh", "/etc/squid-conf/start.sh"]
+          ports:
+            - name: proxy
+              containerPort: {{ .Values.ports.squid }}
+              protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: proxy
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.squid.resources | nindent 12 }}
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/squid-conf
+              readOnly: true
+            - name: ca
+              mountPath: /etc/squid-ca
+              readOnly: true
+      volumes:
+        - name: conf
+          configMap:
+            name: squid
+        - name: ca
+          secret:
+            secretName: squid-ca
+            defaultMode: 0400
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: squid
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+  annotations:
+    {{- include "cs.clb" . | nindent 4 }}
+spec:
+  type: LoadBalancer
+  selector:
+    {{- include "cs.selector" "squid" | nindent 4 }}
+  ports:
+    - name: proxy
+      port: {{ .Values.ports.squid }}
+      targetPort: proxy
+      protocol: TCP

@@ -1,0 +1,71 @@
+clb:
+  id: ""
+  vip: ""
+
+kubeApi: ""
+
+securityGroups:
+  chrome: ""
+  squid: ""
+  chromeStart: ""
+
+users: {}
+
+externalSecrets:
+  storeName: tencent-ssm
+  storeKind: ClusterSecretStore
+  refreshInterval: 1h
+  prefix: ""
+  version: v1
+
+ports:
+  chromeStart: 8443
+  squid: 8180
+  kasmvnc: 6901
+
+chromeStart:
+  image: python:3.12-alpine
+  readyTimeout: 360
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 250m
+      memory: 512Mi
+
+squid:
+  image: alpine:3.22
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+session:
+  image: kasmweb/chrome:1.18.0
+  launchUrl: https://dash.test.bimobond.com/
+  appArgs: --kiosk --no-first-run
+  idleSeconds: 1800
+  noUserSeconds: 600
+  maxSeconds: 28800
+  shmSize: 1Gi
+  resources:
+    requests:
+      cpu: "2"
+      memory: 4Gi
+    limits:
+      cpu: "2"
+      memory: 4Gi
+
+allowlist:
+  - dash.test.bimobond.com
+  - api.test.bimobond.com
+  - cdn.test.bimobond.com
+  - socket.test.bimobond.com
+  - identitytoolkit.googleapis.com
+  - securetoken.googleapis.com
+  - server.arcgisonline.com
+  - lh3.googleusercontent.com

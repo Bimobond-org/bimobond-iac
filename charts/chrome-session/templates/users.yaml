@@ -1,0 +1,41 @@
+{{- range $user, $port := .Values.users }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kasmvnc-{{ $user }}
+  labels:
+    {{- include "cs.labels" $ | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  {{- include "cs.store" $ | nindent 2 }}
+  target:
+    name: kasmvnc-{{ $user }}
+    creationPolicy: Owner
+  data:
+    - secretKey: password
+      remoteRef:
+        key: {{ include "cs.secret" (dict "root" $ "name" (printf "user-%s" $user)) }}
+        version: {{ $.Values.externalSecrets.version }}
+        property: password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chrome-{{ $user }}
+  labels:
+    {{- include "cs.labels" $ | nindent 4 }}
+  annotations:
+    {{- include "cs.clb" $ | nindent 4 }}
+spec:
+  type: LoadBalancer
+  selector:
+    {{- include "cs.selector" "session" | nindent 4 }}
+    user: {{ $user }}
+  ports:
+    - name: kasmvnc
+      port: {{ $port }}
+      targetPort: {{ $.Values.ports.kasmvnc }}
+      protocol: TCP
+{{- end }}

@@ -1,0 +1,96 @@
+{{- $s := .Values.session -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kasmvnc-config
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+data:
+  kasmvnc.yaml: |
+    network:
+      ssl:
+        pem_certificate: /etc/kasmvnc-tls/tls.crt
+        pem_key: /etc/kasmvnc-tls/tls.key
+        require_ssl: true
+      udp:
+        public_ip: 127.0.0.1
+    server:
+      auto_shutdown:
+        no_user_session_timeout: {{ $s.noUserSeconds }}
+        active_user_session_timeout: {{ $s.maxSeconds }}
+        inactive_user_session_timeout: {{ $s.idleSeconds }}
+    runtime_configuration:
+      allow_override_standard_vnc_server_settings: true
+      allow_override_list:
+        - pointer.enabled
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chrome-policy
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+data:
+  policy.json: |
+    {{- $allow := list }}
+    {{- range .Values.allowlist }}
+    {{- $allow = append $allow (printf "https://%s" .) }}
+    {{- end }}
+    {{- dict
+      "ProxySettings" (dict "ProxyMode" "fixed_servers" "ProxyServer" (printf "%s:%v" (required "clb.vip" .Values.clb.vip) .Values.ports.squid))
+      "URLBlocklist" (list "*" "chrome://*" "file://*")
+      "URLAllowlist" $allow
+      "HttpsUpgradesEnabled" false
+      "DeveloperToolsAvailability" 2
+      "IncognitoModeAvailability" 1
+      "DownloadRestrictions" 3
+      "BackgroundModeEnabled" false
+      "MetricsReportingEnabled" false
+      "SafeBrowsingProtectionLevel" 0
+      "SearchSuggestEnabled" false
+      "SyncDisabled" true
+      "BrowserSignin" 0
+      "PasswordManagerEnabled" false
+      "PrintingEnabled" false
+      | toPrettyJson | nindent 4 }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: chrome-ca-policy
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  {{- include "cs.store" . | nindent 2 }}
+  target:
+    name: chrome-ca-policy
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      data:
+        ca-policy.json: |
+          {{`{"CACertificates": ["{{ index . "ca.crt" | replace "-----BEGIN CERTIFICATE-----" "" | replace "-----END CERTIFICATE-----" "" | nospace }}"]}`}}
+  dataFrom:
+    - extract:
+        key: {{ include "cs.secret" (dict "root" . "name" "squid-ca") }}
+        version: {{ .Values.externalSecrets.version }}
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: kasmvnc-tls
+  labels:
+    {{- include "cs.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  {{- include "cs.store" . | nindent 2 }}
+  target:
+    name: kasmvnc-tls
+    creationPolicy: Owner
+  dataFrom:
+    - extract:
+        key: {{ include "cs.secret" (dict "root" . "name" "kasmvnc-tls") }}
+        version: {{ .Values.externalSecrets.version }}
