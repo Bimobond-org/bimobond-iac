@@ -1,4 +1,4 @@
-replicaCount: 1
+replicaCount: 2
 progressDeadlineSeconds: 1800
 scratchSizeLimit: 10Gi
 image:
