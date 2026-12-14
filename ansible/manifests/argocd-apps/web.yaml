@@ -15,6 +15,7 @@ spec:
       valueFiles:
         - values.yaml
         - ../../envs/test/images/web.yaml
+        - ../../envs/test/resources/web.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: bimobond-test
